@@ -11,6 +11,7 @@ For a state |psi> on N qubits with D = 2**N and p(z) = |<z|psi>|^2:
 
 import numpy as np
 from scipy.special import gammaln
+from scipy.stats import binom
 
 
 def ipr(states: np.ndarray, q: int = 2, chunk: int = 64) -> np.ndarray:
@@ -31,6 +32,17 @@ def haar_moment(N: int, q: float) -> float:
     """E_Haar[I_q] = Gamma(q+1) Gamma(D+1) / Gamma(D+q), from the Dirichlet distribution."""
     D = 2**N
     return float(np.exp(gammaln(q + 1) + gammaln(D + 1) - gammaln(D + q)))
+
+
+def haar_input_ipr(N: int, p_M: float) -> float:
+    """E[I_2] of a Haar-random state after one measurement round at rate p_M.
+
+    If m qubits are measured, the rest is Haar-random in dimension 2**(N-m),
+    and m ~ Binomial(N, p_M):
+        E[I_2] = sum_m C(N, m) p_M^m (1 - p_M)^(N-m) * 2 / (2**(N-m) + 1).
+    """
+    m = np.arange(N + 1)
+    return float(np.sum(binom.pmf(m, N, p_M) * 2.0 / (2.0 ** (N - m) + 1.0)))
 
 
 def dukim_r2_limit(t: int) -> float:
@@ -54,13 +66,31 @@ def output_histogram(states, N, bins=50, x_max=5.0):
     return np.histogram(x.ravel(), bins=bins, range=(0.0, x_max), density=True)
 
 
-def tv_to_porter_thomas(density, edges):
-    """Total-variation distance between a binned density and exp(-x) on its range."""
+# Binning for the TV estimator, kept separate from the plotted histograms.
+TV_BINS, TV_XMAX = 60, 6.0
+
+
+def tv_to_porter_thomas(states, N, bins=TV_BINS, x_max=TV_XMAX):
+    """Total-variation distance between the pooled histogram of x = D p(z) and exp(-x)."""
+    density, edges = output_histogram(states, N, bins, x_max)
     mid = 0.5 * (edges[:-1] + edges[1:])
     return 0.5 * np.sum(np.abs(density - porter_thomas(mid)) * np.diff(edges))
 
 
-def first_within(series, target, tol=0.05):
-    """First index t with |series[t] - target| <= tol * target, else nan."""
-    hit = np.nonzero(np.abs(np.asarray(series) - target) <= tol * target)[0]
-    return float(hit[0]) if hit.size else np.nan
+def tv_floor(N, n_traj, rng):
+    """The TV estimator applied to exact Haar-random states: its finite-sample
+    bias at this sample size, below which no circuit can be resolved."""
+    z = rng.standard_normal((n_traj, 2**N)) + 1j * rng.standard_normal((n_traj, 2**N))
+    z /= np.linalg.norm(z, axis=1, keepdims=True)
+    return tv_to_porter_thomas(z, N)
+
+
+def convergence_depth(I2, N, tol=0.05):
+    """Per-trajectory convergence depth t*.
+
+    I2 has shape (t_max + 1, n_traj). For each trajectory, t* is the first
+    depth at which |I_2 - 2/(D+1)| / (2/(D+1)) < tol, or nan if never.
+    """
+    target = haar_ipr(N)
+    below = np.abs(I2 - target) / target < tol
+    return np.where(below.any(axis=0), below.argmax(axis=0), np.nan).astype(float)

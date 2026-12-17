@@ -1,4 +1,4 @@
-"""Gate sets: Haar-random and random Clifford two-qubit gates, and fixed gates."""
+"""Gate sets: Haar-random and uniformly random Clifford two-qubit gates."""
 
 from functools import lru_cache
 
@@ -7,13 +7,6 @@ import numpy as np
 from .statevector import DTYPE
 
 T = np.diag([1.0, np.exp(1j * np.pi / 4)]).astype(DTYPE)
-
-# exp(-i pi/4 X), equal to stim's SQRT_X up to a global phase.
-SQRT_X = (np.array([[1, -1j], [-1j, 1]]) / np.sqrt(2)).astype(DTYPE)
-
-ISWAP = np.array(
-    [[1, 0, 0, 0], [0, 0, 1j, 0], [0, 1j, 0, 0], [0, 0, 0, 1]], dtype=DTYPE
-)
 
 
 def haar_2q(M: int, rng: np.random.Generator) -> np.ndarray:

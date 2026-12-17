@@ -12,7 +12,6 @@ import stim
 
 from .gates import clifford_2q_group
 
-STABILIZER_MODELS = ("clifford", "crystalline")
 
 
 def _gf2_rank(rows):
@@ -51,19 +50,17 @@ def _clifford_tableaux():
     return [stim.Tableau.from_unitary_matrix(U, endian="big") for U in clifford_2q_group()]
 
 
-def step(sim, N, model, rng):
-    """One full time step (even then odd sublayer) of a Clifford model."""
-    if model == "clifford":
-        tableaux = _clifford_tableaux()
-        for parity in (0, 1):
-            for i in range(parity, N - 1, 2):
-                sim.do_tableau(tableaux[rng.integers(len(tableaux))], [i, i + 1])
-    elif model == "crystalline":
-        for parity in (0, 1):
-            sim.iswap(*[q for i in range(parity, N - 1, 2) for q in (i, i + 1)])
-            sim.sqrt_x(*range(N))
-    else:
-        raise ValueError(f"{model!r} is not a Clifford model")
+def sublayer(sim, N, parity, rng):
+    """Random two-qubit Cliffords on bonds (parity, parity+1), (parity+2, parity+3), ..."""
+    tableaux = _clifford_tableaux()
+    for i in range(parity, N - 1, 2):
+        sim.do_tableau(tableaux[rng.integers(len(tableaux))], [i, i + 1])
+
+
+def step(sim, N, rng):
+    """One full brickwork time step: even sublayer, then odd sublayer."""
+    sublayer(sim, N, 0, rng)
+    sublayer(sim, N, 1, rng)
 
 
 def measure_layer(sim, N, p_M, rng):
