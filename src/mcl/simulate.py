@@ -8,27 +8,25 @@ import numpy as np
 import stim
 
 from . import stabilizer
-from .diagnostics import ipr, output_histogram, tv_to_porter_thomas
+from .diagnostics import ipr, output_histogram
 from .measurement import measure_layer, t_layer
 from .models import STEP
 from .statevector import zero_states
 
 
-def run(model, N, t_max, n_traj, p_M=0.0, p_T=0.0, seed=0, hist_at=(), bins=50, x_max=5.0, tv=False):
+def run(model, N, t_max, n_traj, p_M=0.0, p_T=0.0, seed=0, hist_at=(), bins=50, x_max=5.0):
     """State-vector simulation.
 
     Returns a dict with
         ipr     (t_max + 1, n_traj) array of I_2, row t = after t steps
         hist    {t: density} output histograms of x = D p(z) at the steps in hist_at
         edges   histogram bin edges
-        tv      (t_max + 1,) TV distance to Porter-Thomas, if tv=True
     """
     rng = np.random.default_rng(seed)
     states = zero_states(n_traj, N)
     I2 = np.empty((t_max + 1, n_traj))
     I2[0] = ipr(states)
     hist, edges = {}, None
-    tvs = [tv_to_porter_thomas(states, N)] if tv else None
     if 0 in hist_at:
         hist[0], edges = output_histogram(states, N, bins, x_max)
     for t in range(1, t_max + 1):
@@ -36,11 +34,9 @@ def run(model, N, t_max, n_traj, p_M=0.0, p_T=0.0, seed=0, hist_at=(), bins=50, 
         states = t_layer(states, N, p_T, rng)
         states = measure_layer(states, N, p_M, rng)
         I2[t] = ipr(states)
-        if tv:
-            tvs.append(tv_to_porter_thomas(states, N))
         if t in hist_at:
             hist[t], edges = output_histogram(states, N, bins, x_max)
-    return {"ipr": I2, "hist": hist, "edges": edges, "tv": None if tvs is None else np.array(tvs)}
+    return {"ipr": I2, "hist": hist, "edges": edges}
 
 
 def run_stabilizer(N, t_max, n_traj, p_M=0.0, seed=0, record_from=0):

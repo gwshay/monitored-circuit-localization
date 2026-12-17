@@ -66,25 +66,6 @@ def output_histogram(states, N, bins=50, x_max=5.0):
     return np.histogram(x.ravel(), bins=bins, range=(0.0, x_max), density=True)
 
 
-# Binning for the TV estimator, kept separate from the plotted histograms.
-TV_BINS, TV_XMAX = 60, 6.0
-
-
-def tv_to_porter_thomas(states, N, bins=TV_BINS, x_max=TV_XMAX):
-    """Total-variation distance between the pooled histogram of x = D p(z) and exp(-x)."""
-    density, edges = output_histogram(states, N, bins, x_max)
-    mid = 0.5 * (edges[:-1] + edges[1:])
-    return 0.5 * np.sum(np.abs(density - porter_thomas(mid)) * np.diff(edges))
-
-
-def tv_floor(N, n_traj, rng):
-    """The TV estimator applied to exact Haar-random states: its finite-sample
-    bias at this sample size, below which no circuit can be resolved."""
-    z = rng.standard_normal((n_traj, 2**N)) + 1j * rng.standard_normal((n_traj, 2**N))
-    z /= np.linalg.norm(z, axis=1, keepdims=True)
-    return tv_to_porter_thomas(z, N)
-
-
 def convergence_depth(I2, N, tol=0.05):
     """Per-trajectory convergence depth t*.
 
