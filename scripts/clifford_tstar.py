@@ -5,7 +5,7 @@ support. This script stores the relative gap |E[I_2] - I_2^H| / I_2^H at every
 full brickwork step, its standard error, and bootstrap resamples. The
 convergence depth t* is extracted from these curves in the notebook.
 
-The thesis run recorded every sublayer; data/clifford_gap_curves.pkl keeps
+The thesis run recorded every sublayer; data/clifford_gap_curves.npz keeps
 every second one, which is one full step.
 
     uv run python scripts/clifford_tstar.py [--quick]      (about 30 minutes)
@@ -50,5 +50,5 @@ dump(
                        quantity="relative gap |E[I_2] - I_2^H| / I_2^H, rows = depth 1..t_max"),
         "gap": gap, "gap_sem": gap_sem, "gap_boot": gap_boot,
     },
-    "clifford_gap_curves.pkl",
+    "clifford_gap_curves.npz",
 )

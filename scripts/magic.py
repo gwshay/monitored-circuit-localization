@@ -35,5 +35,5 @@ dump(
                        t_placement="independent for every qubit, step and trajectory"),
         "ipr_t": ipr_t, "pe_t": pe_t, "hist": hist, "edges": edges,
     },
-    "clifford_T_N12.pkl",
+    "clifford_T_N12.npz",
 )

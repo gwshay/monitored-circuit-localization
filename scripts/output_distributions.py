@@ -19,7 +19,7 @@ for model in MODELS:
     out = run(model, N, t_show[-1], n_real, seed=SEEDS[model], hist_at=t_show)
     dist[model] = {"params": dict(N=N, n_real=n_real, seed=SEEDS[model], t_show=t_show, bins=50, x_max=5.0),
                    "hist": out["hist"], "edges": out["edges"]}
-dump(dist, f"output_dist_N{N}.pkl")
+dump(dist, f"output_dist_N{N}.npz")
 
 
 # TV distance to Porter-Thomas against depth. The pooled sample count
@@ -41,5 +41,5 @@ dump(
     {"params": dict(Ns=Ns, n_reals={N: n_real_for(N) for N in Ns}, t_max=t_max, bins=60, x_max=6.0, seeds=SEEDS,
                     floor="TV estimator applied to exact Haar states at the same n_real"),
      "tv": tv, "floor": floor},
-    "tv_vs_depth.pkl",
+    "tv_vs_depth.npz",
 )

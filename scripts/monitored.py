@@ -15,7 +15,7 @@ from mcl.diagnostics import haar_input_ipr
 N, t_max, n_traj, seed = (8, 10, 20, 23) if QUICK else (12, 25, 400, 23)
 pMs = np.array([0.0, 0.01, 0.05, 0.1, 0.2, 0.4, 1.0])
 ipr = {m: np.array([run(m, N, t_max, n_traj, p_M=p, seed=seed)["ipr"].mean(axis=1) for p in pMs]) for m in MODELS}
-dump({"params": dict(N=N, pMs=pMs, t_max=t_max, n_traj=n_traj, seed=seed), "ipr": ipr}, "monitored_ipr_vs_t_N12.pkl")
+dump({"params": dict(N=N, pMs=pMs, t_max=t_max, n_traj=n_traj, seed=seed), "ipr": ipr}, "monitored_ipr_vs_t_N12.npz")
 
 
 def steady_state(model, N, p_M, t_max, t_avg, n_traj, seed):
@@ -37,7 +37,7 @@ for N in Ns:
 dump(
     {"params": dict(Ns=Ns, pMs=pMs, t_max=t_max, t_avg=t_avg, seed=seed, n_traj={N: traj_for(N) for N in Ns}),
      "ipr": ipr, "ipr_err": ipr_err},
-    "haar_monitored_ipr_vs_pM.pkl",
+    "haar_monitored_ipr_vs_pM.npz",
 )
 
 # Full range of p_M at N = 12: monitored circuit against one measurement round on a Haar state.
@@ -48,7 +48,7 @@ dump(
     {"params": dict(N=N, pMs=pMs, t_max=t_max, t_avg=t_avg, n_traj=n_traj, seed=seed),
      "ipr_circuit": np.array([r[0] for r in res]), "ipr_circuit_err": np.array([r[1] for r in res]),
      "ipr_state": np.array([haar_input_ipr(N, p) for p in pMs])},
-    "haar_state_vs_circuit_ipr_vs_pM_N12.pkl",
+    "haar_state_vs_circuit_ipr_vs_pM_N12.npz",
 )
 
 # Output distributions at p_M = 0.05, N = 12, out to t = 1000.
@@ -62,5 +62,5 @@ dump(
     {"params": dict(N=N, pM=p_M, n_traj=n_traj, seed=seed, t_show=t_show, bins=50, x_max=5.0,
                     distribution="total (measured bits kept as coordinates)"),
      "hist": hist, "edges": edges},
-    "monitored_output_dist_pM005_N12.pkl",
+    "monitored_output_dist_pM005_N12.npz",
 )

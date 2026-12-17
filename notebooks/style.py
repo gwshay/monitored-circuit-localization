@@ -5,13 +5,13 @@ lw=0.7 benchmark levels, grid alpha=0.3 lw=0.5, no markers, frameless
 legends, axis labels at 13 pt and panel titles at 9 pt.
 """
 
-import pickle
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 
 from mcl import COLORS, LABELS, MODELS  # noqa: F401  (re-exported for the notebooks)
+from mcl import io
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA, FIGS = ROOT / "data", ROOT / "figures"
@@ -25,8 +25,7 @@ GRID = (7.2, 4.4)   # 2 x 3 tiles
 
 
 def load(name):
-    with open(DATA / name, "rb") as f:
-        return pickle.load(f)
+    return io.load(DATA / name)
 
 
 def new_fig(figsize=PANEL, **kw):

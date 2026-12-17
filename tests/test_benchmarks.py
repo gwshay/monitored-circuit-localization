@@ -99,3 +99,15 @@ def test_stabilizer_driver_reaches_haar_ipr():
     k = run_stabilizer(N, t_max=20, n_traj=2000, seed=9)[-1]
     I2 = 2.0**-k
     assert abs(I2.mean() - haar_ipr(N)) < 4 * I2.std() / np.sqrt(len(I2))
+
+
+def test_npz_round_trip(tmp_path):
+    from mcl.io import load, save
+
+    data = {"params": {"N": 12, "pMs": np.array([0.0, 0.05]), "note": "text", "t_avg": (40, 60)},
+            "ipr": {16: np.arange(3.0), 0.05: np.ones(2)}, "hist": {"haar": {0: np.zeros(4)}}}
+    save(tmp_path / "x.npz", data)
+    back = load(tmp_path / "x.npz")
+    assert back["params"]["N"] == 12 and back["params"]["note"] == "text"
+    assert np.array_equal(back["ipr"][16], np.arange(3.0)) and np.array_equal(back["ipr"][0.05], np.ones(2))
+    assert np.array_equal(back["hist"]["haar"][0], np.zeros(4))

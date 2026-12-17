@@ -18,7 +18,7 @@ for model in MODELS:
 dump(
     {"params": dict(N=N, t_max=t_max, n_real=n_real, seed=seed, models=list(MODELS), bc="open", init="|0...0>"),
      "ipr": ipr, "pe": pe},
-    f"brickwork_deloc_N{N}.pkl",
+    f"brickwork_deloc_N{N}.npz",
 )
 
 # t*: first depth at which a trajectory's I_2 is within 5% of 2/(D+1).
@@ -38,5 +38,5 @@ dump(
     {"params": dict(Ns=Ns, tol=tol, t_max=t_max, n_real=n_real, seed=seed, bc="open",
                     criterion="per trajectory, |I_2 - I_2^H| / I_2^H < tol"),
      "tstar": tstar, "tstar_err": tstar_err},
-    "brickwork_tstar_N8_18.pkl",
+    "brickwork_tstar_N8_18.npz",
 )

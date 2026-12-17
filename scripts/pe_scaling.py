@@ -56,5 +56,5 @@ dump(
                     t_window="sublayers t in [2N, 8N), sampled every 2",
                     measurement="after every sublayer", fit="S_2 = D_2 N ln 2 + c_2, sliding 3-size window"),
      "S2": S2, "S2_err": S2_err, "D2": D2, "c2": c2},
-    "monitored_pe_scaling_clifford.pkl",
+    "monitored_pe_scaling_clifford.npz",
 )
