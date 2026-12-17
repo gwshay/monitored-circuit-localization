@@ -44,18 +44,13 @@ This is based on my MSc thesis, *Making and Breaking Randomness in Quantum Many-
 - [`tests`](tests/test_benchmarks.py): checks against exact results, including the Haar value $2/(D+1)$, the Clifford 2-design property, the DUKIM thermodynamic limit $2^N I_2(t) \to 2/(1 + 2^{-(t-1)})$, the measured-Haar-state formula, and agreement between the stabilizer and state-vector simulations
 - [`scripts`](scripts): one script per dataset in `data/`; each runs a small version with `--quick`
 
-The datasets in `data/` were produced for the thesis, except `clifford_T_N12.pkl`, which was recomputed here (see below). The scripts regenerate each dataset with this package at the same parameters.
+The scripts regenerate each dataset in `data/` with this package.
 
 ```sh
 uv sync
 uv run pytest
 uv run python scripts/magic.py --quick
 ```
-
-## Changes from the thesis
-
-- The Clifford convergence depth now counts full brickwork steps, as for the Haar and DUKIM curves; the thesis figure counted sublayers. The same thesis data is used, keeping every second sublayer.
-- In the Clifford + $T$ runs, $T$ gates are placed independently in each trajectory; previously all trajectories in a batch shared the same placements.
 
 ## References
 
