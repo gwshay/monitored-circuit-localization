@@ -1,6 +1,6 @@
 # Monitored circuit localization
 
-How do local quantum circuits spread a state over Hilbert space, and how do mid-circuit measurements pull it back?
+How do local quantum circuits spread a state over Hilbert space, and how do mid-circuit measurements re-localize it?
 
 Starting from $|0\dots0\rangle$, each circuit delocalizes the state over the computational basis, while projective measurements at rate $p_M$ localize it again. This repository compares four brickwork circuit models, from fully random to fully deterministic, using the inverse participation ratio $I_2 = \sum_z p(z)^2$, the participation entropy $S_2 = -\ln I_2$, and the full distribution of output probabilities, all measured against their Haar-random values.
 
@@ -62,7 +62,7 @@ Drop `--quick` for the full-size runs. The simulation code is in [`src/mcl`](src
 
 ## Background
 
-This project grew out of my MSc thesis, *Making and Breaking Randomness in Quantum Many-Body Systems* (Freie Universität Berlin, 2026). Key references:
+This is is based on my MSc thesis, *Making and Breaking Randomness in Quantum Many-Body Systems* (Freie Universität Berlin, 2026). Key references:
 
 - X. Turkeshi and P. Sierant, Hilbert space delocalization under random unitary circuits, Entropy (2024), [arXiv:2404.10725](https://arxiv.org/abs/2404.10725)
 - P. Sierant and X. Turkeshi, Universal behavior beyond multifractality of wave functions at measurement-induced phase transitions, [PRL 128, 130605 (2022)](https://doi.org/10.1103/PhysRevLett.128.130605)
